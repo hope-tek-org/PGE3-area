@@ -1,6 +1,41 @@
-version: '3'
+# Values come from a .env next to this file (see .env.example); defaults otherwise.
 services:
-  nginx:
-          image: nginx:latest
-          ports:
-            - 80:80
+  backend:
+    build: ./backend
+    ports:
+      - "${BACKEND_PORT:-3000}:${BACKEND_PORT:-3000}"
+    env_file:
+      # Secrets: see backend/.env.example
+      - path: ./backend/.env
+        required: false
+    environment:
+      # postgres:5432 is the database inside the Compose network
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-backend}@postgres:5432/${POSTGRES_DB:-backend}
+      # Creates the tables. Replace with migrations before real data exists
+      DB_SYNC: "${DB_SYNC:-true}"
+      PORT: "${BACKEND_PORT:-3000}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backend}
+      POSTGRES_DB: ${POSTGRES_DB:-backend}
+    ports:
+      # By default, not reachable from the network
+      - "${POSTGRES_BIND:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

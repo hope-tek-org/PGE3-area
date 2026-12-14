@@ -15,13 +15,52 @@ jobs:
       - name: Repository is correct; exiting
         run: exit 0
 
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: backend
+          POSTGRES_DB: backend
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d backend"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:backend@localhost:5432/backend
+      DB_SYNC: "true"
+      JWT_SECRET: ci-only-not-a-secret
+      ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:e2e
+
   check_build:
     runs-on: ubuntu-latest
     steps:
       - name: Copy the repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
+      - name: Create throwaway secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" > backend/.env
+          echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" >> backend/.env
 
       - name: Check project build
         run: docker compose up --build -d --wait
@@ -35,37 +74,23 @@ jobs:
         if: ${{ always() }}
         run: docker compose down -v
 
-  # unit_tests:
-  #   needs: verify_repo
-  #   runs-on: ubuntu-latest
-  #   defaults:
-  #     run:
-  #       working-directory: back
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 22
-  #     - run: npm ci
-  #     - run: npm run test
-  #       timeout-minutes: 2
-
   push_to_mirror:
     needs:
       - verify_repo
+      - backend
       - check_build
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
 
     steps:
-        - name: Copy the repository
-          uses: actions/checkout@v4
-          with:
-            fetch-depth: 0
-            persist-credentials: false
+      - name: Copy the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-        - name: Duplicate into target repository
-          uses: pixta-dev/repository-mirroring-action@v1
-          with:
-            target_repo_url: ${{ vars.TARGET_URL }}
-            ssh_private_key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+      - name: Duplicate into target repository
+        uses: pixta-dev/repository-mirroring-action@v1
+        with:
+          target_repo_url: ${{ vars.TARGET_URL }}
+          ssh_private_key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}

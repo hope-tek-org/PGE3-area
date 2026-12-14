@@ -1,0 +1,36 @@
+{
+  "name": "Label new issues: bug or backlog",
+  "trigger": {
+    "type": "github.new_issue",
+    "params": { "repository": "OWNER/REPO" }
+  },
+  "steps": [
+    {
+      "id": "is_bug",
+      "type": "core.compare",
+      "params": { "left": "{{ trigger.title }}", "operator": "contains", "right": "bug" },
+      "then": [
+        {
+          "id": "bug_label",
+          "type": "github.add_labels",
+          "params": {
+            "repository": "{{ trigger.repository }}",
+            "issue_number": "{{ trigger.number }}",
+            "labels": ["bug"]
+          }
+        }
+      ],
+      "else": [
+        {
+          "id": "backlog_label",
+          "type": "github.add_labels",
+          "params": {
+            "repository": "{{ trigger.repository }}",
+            "issue_number": "{{ trigger.number }}",
+            "labels": ["backlog"]
+          }
+        }
+      ]
+    }
+  ]
+}
