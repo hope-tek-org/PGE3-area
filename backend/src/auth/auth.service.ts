@@ -21,7 +21,10 @@ export class AuthService {
 
   async login({ email, password }: LoginDto) {
     const user = await this.users.findByEmailWithPassword(email);
-    const valid = await argon2.verify(user?.passwordHash ?? (await this.dummyHash), password);
+    const valid = await argon2.verify(
+      user?.passwordHash ?? (await this.dummyHash),
+      password,
+    );
 
     if (!user || !valid) {
       throw new UnauthorizedException('Invalid email or password');
