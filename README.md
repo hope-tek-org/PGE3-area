@@ -1,5 +1,7 @@
 # AREA
 
+[![Area_CI](https://github.com/hope-tek-org/PGE3-area/actions/workflows/ci.yml/badge.svg)](https://github.com/hope-tek-org/PGE3-area/actions/workflows/ci.yml)*
+
 ## Run
 
 Needs Docker Compose 2.24+.
@@ -20,4 +22,4 @@ The port, database credentials and bind address can be changed: `cp .env.example
 
 `docker compose down` stops it; add `-v` to erase the database.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), the [backend](backend/README.md) and [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md).
+See the backend's [architecture description](/docs/Architecture/BACKEND.md), the [backend](backend/README.md) itself and [HOWTOCONTRIBUTE.md](/HOWTOCONTRIBUTE.md).
