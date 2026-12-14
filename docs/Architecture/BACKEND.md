@@ -8,7 +8,7 @@ flowchart LR
   api --> db[(PostgreSQL)]
   scheduler[Scheduler] --> db
   scheduler --> engine[Engine]
-  api -->|RUN NOW| engine
+  api -->|RUN NOW| scheduler
   engine --> registry[Node registry]
   engine --> ext[GitHub]
 ```
