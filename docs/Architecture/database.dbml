@@ -1,0 +1,50 @@
+Enum run_status {
+  running
+  success
+  failed
+}
+
+Table users {
+  id uuid [pk]
+  email varchar(254) [not null, unique]
+  passwordHash varchar [not null, note: 'argon2']
+  createdAt timestamptz [not null, default: `now()`]
+}
+
+Table connections {
+  userId uuid [not null]
+  service varchar [not null, note: 'e.g. github']
+  encryptedToken varchar [not null, note: 'AES-256-GCM']
+  createdAt timestamptz [not null, default: `now()`]
+
+  indexes {
+    (userId, service) [pk]
+  }
+}
+
+Table workflows {
+  id uuid [pk]
+  userId uuid [not null]
+  name varchar(100) [not null]
+  enabled boolean [not null, default: true]
+  definition jsonb [not null, note: 'trigger and steps']
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+}
+
+Table workflow_runs {
+  id uuid [pk]
+  workflowId uuid [not null]
+  eventId varchar [not null]
+  status run_status [not null, note: 'stored as varchar']
+  steps jsonb [not null, default: '[]']
+  createdAt timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workflowId, eventId) [unique]
+  }
+}
+
+Ref: connections.userId > users.id [delete: cascade]
+Ref: workflows.userId > users.id [delete: cascade]
+Ref: workflow_runs.workflowId > workflows.id [delete: cascade]
