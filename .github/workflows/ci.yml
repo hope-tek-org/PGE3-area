@@ -12,10 +12,11 @@ jobs:
     if: ${{ vars.REPO_TARGET != '' && github.repository != vars.REPO_TARGET }}
     runs-on: ubuntu-latest
     steps:
-      - name: Repository is correct; exiting
+      - name: Not the target repository; continuing
         run: exit 0
 
   backend:
+    needs: verify_repo
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -52,6 +53,7 @@ jobs:
       - run: npm run test:e2e
 
   check_build:
+    needs: verify_repo
     runs-on: ubuntu-latest
     steps:
       - name: Copy the repository
@@ -81,16 +83,23 @@ jobs:
       - check_build
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Copy the repository
+      - name: Checkout this repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
+          path: source
 
-      - name: Duplicate into target repository
-        uses: pixta-dev/repository-mirroring-action@v1
+      - name: Checkout the target repository
+        uses: actions/checkout@v4
         with:
-          target_repo_url: ${{ vars.TARGET_URL }}
-          ssh_private_key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          repository: ${{ vars.REPO_TARGET }}
+          ssh-key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          path: target
+
+      - name: Push the branch to the target
+        working-directory: target
+        run: |
+          git fetch ../source "${GITHUB_SHA}"
+          git push origin "${GITHUB_SHA}:refs/heads/${GITHUB_REF_NAME}"
