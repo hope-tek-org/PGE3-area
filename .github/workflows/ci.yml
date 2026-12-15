@@ -12,10 +12,11 @@ jobs:
     if: ${{ vars.REPO_TARGET != '' && github.repository != vars.REPO_TARGET }}
     runs-on: ubuntu-latest
     steps:
-      - name: Repository is correct; exiting
+      - name: Not the target repository; continuing
         run: exit 0
 
   backend:
+    needs: verify_repo
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -52,6 +53,7 @@ jobs:
       - run: npm run test:e2e
 
   check_build:
+    needs: verify_repo
     runs-on: ubuntu-latest
     steps:
       - name: Copy the repository
