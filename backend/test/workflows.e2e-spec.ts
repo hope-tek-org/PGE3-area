@@ -573,6 +573,13 @@ describe('Workflows (e2e)', () => {
     });
   });
 
+  it('serves the icon of a service, publicly', async () => {
+    const res = await http().get('/services/github/icon').expect(200);
+    expect(res.headers['content-type']).toBe('image/webp');
+    expect(res.headers['cache-control']).toContain('max-age');
+    await http().get('/services/core/icon').expect(404);
+  });
+
   it('describes every node in about.json, with their parameters', async () => {
     const { body } = await http().get('/about.json').expect(200);
     const types = [
@@ -593,6 +600,15 @@ describe('Workflows (e2e)', () => {
     const newIssue = github.actions.find(
       (a: any) => a.type === 'github.new_issue',
     );
+    expect(github).toMatchObject({
+      display_name: 'GitHub',
+      url: 'https://github.com',
+      color: '#3c3c3c',
+      icon_url: '/services/github/icon',
+    });
+    expect(
+      body.server.services.find((s: any) => s.name === 'core'),
+    ).not.toHaveProperty('display_name');
     expect(newIssue.requiresConnection).toBe(true);
     expect(newIssue.params.repository).toMatchObject({
       type: 'string',
