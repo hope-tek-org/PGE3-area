@@ -1,5 +1,5 @@
 import type { ReactionNode } from '../node.js';
-import { HEALTH_URL, github, validRepository } from './api.js';
+import { github, validRepository } from './api.js';
 
 export const createIssue: ReactionNode = {
   kind: 'reaction',
@@ -7,7 +7,6 @@ export const createIssue: ReactionNode = {
   description: 'Open an issue in a GitHub repository',
   requiresConnection: true,
   // This route does not count against the rate limit
-  healthUrl: HEALTH_URL,
   params: {
     repository: { type: 'string', required: true, description: 'owner/name' },
     title: { type: 'string', required: true, description: 'Issue title' },

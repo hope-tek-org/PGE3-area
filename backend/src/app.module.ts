@@ -5,6 +5,7 @@ import { AboutController } from './about/about.controller.js';
 import { AccountModule } from './account/account.module.js';
 import { ConnectionsModule } from './connections/connections.module.js';
 import { AppController } from './app.controller.js';
+import { ServicesController } from './about/services.controller.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { NodesModule } from './nodes/nodes.module.js';
@@ -32,6 +33,6 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     AccountModule,
     HealthModule,
   ],
-  controllers: [AppController, AboutController],
+  controllers: [AppController, AboutController, ServicesController],
 })
 export class AppModule {}

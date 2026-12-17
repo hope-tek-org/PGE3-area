@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { NODE_TYPES } from '../nodes/index.js';
+import { NODE_TYPES, SERVICES } from '../nodes/index.js';
 import { NodeRegistry } from '../nodes/registry.js';
 import type { SchedulerService } from '../workflows/scheduler.service.js';
 import { HealthService } from './health.service.js';
@@ -13,7 +13,7 @@ const service = () =>
   new HealthService(
     { query: () => query() } as unknown as DataSource,
     { isAlive: () => alive } as unknown as SchedulerService,
-    new NodeRegistry(NODE_TYPES),
+    new NodeRegistry(NODE_TYPES, SERVICES),
   );
 const statuses = (checks: Record<string, { status: string }>) =>
   Object.fromEntries(Object.entries(checks).map(([k, v]) => [k, v.status]));

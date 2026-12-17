@@ -8,8 +8,6 @@ export const validRepository = (repository: unknown): string[] =>
     ? []
     : ['repository must be owner/name'];
 
-export const HEALTH_URL = 'https://api.github.com/rate_limit';
-
 const HINTS: Record<number, string> = {
   401: 'the token is invalid or expired, replace it with PUT /connections/github',
   403: 'the token may not write issues, or GitHub rate-limited it; it needs "Issues: Read and write"',

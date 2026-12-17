@@ -187,6 +187,27 @@ export class ServiceDto {
   @ApiProperty()
   name: string;
 
+  @ApiPropertyOptional({ description: 'Absent for core' })
+  display_name?: string;
+
+  @ApiPropertyOptional()
+  description?: string;
+
+  @ApiPropertyOptional()
+  url?: string;
+
+  @ApiPropertyOptional({ example: '#3c3c3c' })
+  color?: string;
+
+  @ApiPropertyOptional({ example: '/services/github/icon' })
+  icon_url?: string;
+
+  @ApiPropertyOptional()
+  docs_url?: string;
+
+  @ApiPropertyOptional()
+  token_help_url?: string;
+
   @ApiProperty({ type: () => [NodeDto] })
   actions: NodeDto[];
 

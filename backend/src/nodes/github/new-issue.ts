@@ -1,5 +1,5 @@
 import type { ActionNode, NodeContext, TriggerEvent } from '../node.js';
-import { HEALTH_URL, github, validRepository } from './api.js';
+import { github, validRepository } from './api.js';
 
 const PAGE_SIZE = 30;
 /** Bounds one poll: more than this many new issues between two polls is not expected. */
@@ -45,7 +45,6 @@ export const newIssue: ActionNode = {
   id: 'github.new_issue',
   description: 'An issue is opened in a GitHub repository',
   requiresConnection: true,
-  healthUrl: HEALTH_URL,
   params: {
     repository: { type: 'string', required: true, description: 'owner/name' },
   },

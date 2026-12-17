@@ -3,8 +3,19 @@
 import { compare } from '../nodes/core/compare.js';
 import type { ActionNode, ReactionNode, Values } from '../nodes/node.js';
 import { NodeRegistry } from '../nodes/registry.js';
+import type { ServiceInfo } from '../nodes/service.js';
 import type { StepDefinition, WorkflowDefinition } from './definition.js';
 import { executeWorkflow } from './engine.js';
+
+const testService: ServiceInfo = {
+  name: 'test',
+  displayName: 'Test',
+  description: 'Only for tests',
+  url: 'https://example.com',
+  healthUrl: 'https://example.com/health',
+  color: '#000000',
+  icon: '/test/icon.png',
+};
 
 const sent: string[] = [];
 const published = () => ({ count: 5, text: '{{ trigger.count }}' });
@@ -46,7 +57,7 @@ const boom: ReactionNode = {
   },
 };
 
-const registry = new NodeRegistry([trigger, say, boom, compare]);
+const registry = new NodeRegistry([trigger, say, boom, compare], [testService]);
 const run = (steps: StepDefinition[]) =>
   executeWorkflow(
     {
