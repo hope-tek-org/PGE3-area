@@ -21,13 +21,46 @@ function text(id, value) {
   document.getElementById(id).textContent = value;
 }
 
+const connected = new Set();
+
+function tile(service) {
+  const button = document.createElement('button');
+  button.className = 'tile';
+  button.style.backgroundColor = service.color;
+  button.classList.toggle('connected', connected.has(service.name));
+  button.addEventListener('click', () => {
+    text('message', `OAuth for ${service.display_name} is not available on the backend yet`);
+  });
+
+  const check = document.createElement('span');
+  check.className = 'check';
+  check.textContent = '✓';
+
+  const icon = document.createElement('img');
+  icon.src = `/api${service.icon_url}`;
+  icon.alt = '';
+
+  const name = document.createElement('span');
+  name.textContent = service.display_name;
+
+  button.append(check, icon, name);
+  return button;
+}
+
+async function loadServices() {
+  const response = await fetch('/api/about.json');
+  const about = await response.json();
+  document
+    .getElementById('services')
+    .append(...about.server.services.filter((s) => s.display_name).map(tile));
+}
+
 async function load() {
   const me = await get('/auth/me');
   text('email', me.email);
   text('id', me.id);
 
-  const connections = await get('/connections');
-  text('github', connections.some((c) => c.service === 'github') ? 'connected' : 'not connected');
+  await loadServices();
 
   const workflows = await get('/workflows');
   const list = document.getElementById('workflows');
@@ -40,8 +73,4 @@ async function load() {
 }
 
 document.getElementById('logout').addEventListener('click', logout);
-document.getElementById('connect').addEventListener('click', () => {
-  text('message', 'OAuth is not available on the backend yet');
-});
-
 load().catch((error) => text('error', error.message));
