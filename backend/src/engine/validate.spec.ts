@@ -1,11 +1,11 @@
 // `then` is a branch name in the workflow model, not a promise
 /* oxlint-disable unicorn/no-thenable */
 import { readFileSync } from 'node:fs';
-import { NODE_TYPES } from '../nodes/index.js';
+import { NODE_TYPES, SERVICES } from '../nodes/index.js';
 import { NodeRegistry } from '../nodes/registry.js';
 import { validateDefinition } from './validate.js';
 
-const registry = new NodeRegistry(NODE_TYPES);
+const registry = new NodeRegistry(NODE_TYPES, SERVICES);
 const example = () =>
   JSON.parse(readFileSync('examples/label-bug-issues.json', 'utf8')) as any;
 const errors = (change: (w: any) => void) => {

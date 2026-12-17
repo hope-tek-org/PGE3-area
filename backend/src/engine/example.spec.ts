@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { FakeInternet } from '../../test/support.js';
-import { NODE_TYPES } from '../nodes/index.js';
+import { NODE_TYPES, SERVICES } from '../nodes/index.js';
 import type { ActionNode } from '../nodes/node.js';
 import { NodeRegistry } from '../nodes/registry.js';
 import type { WorkflowDefinition } from './definition.js';
@@ -12,7 +12,7 @@ import { validateDefinition } from './validate.js';
  * The example workflow, with the real nodes and an in-memory GitHub: what the
  * hook and the engine do for a new issue, without a database.
  */
-const registry = new NodeRegistry(NODE_TYPES);
+const registry = new NodeRegistry(NODE_TYPES, SERVICES);
 const github = new FakeInternet();
 const load = (): WorkflowDefinition =>
   JSON.parse(
