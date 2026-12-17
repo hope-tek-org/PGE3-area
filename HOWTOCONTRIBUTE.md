@@ -48,10 +48,45 @@ import { log } from './core/log.js';
 3. Save a workflow with this step and run it (see [README](backend/README.md)):
 
 ```json
-{ "id": "note", "type": "core.log", "params": { "message": "{{ trigger.city }}" } }
+{ "id": "note", "type": "core.log", "params": { "message": "{{ trigger.title }}" } }
 ```
 
 Commit only these two files.
+
+## Add a service
+
+A service is a folder of nodes for one third party, e.g. `src/nodes/github/`. `core` is not a service and needs none of this.
+
+1. Put the nodes in `src/nodes/<service>/`.
+2. Add `src/nodes/<service>/service.ts` exporting a `ServiceInfo`. See empty reference at [`backend/src/nodes/service.ts`](/backend/src/nodes/service.ts). Here is GitHub's one as an example.
+```ts
+export const githubService: ServiceInfo = {
+  name: 'github',
+  displayName: 'GitHub',
+  description: 'Issues and repositories',
+  url: 'https://github.com',
+  healthUrl: 'https://api.github.com/rate_limit',
+  color: '#3c3c3c', // Background color used for the service square in the frontend
+  icon: fileURLToPath(new URL('./assets/icon.webp', import.meta.url)),
+  docsUrl: 'https://docs.github.com/en/rest',
+  tokenHelpUrl: 'https://github.com/settings/personal-access-tokens'
+};
+```
+
+3. Put the logo in `src/nodes/<service>/assets/` (png, webp, svg or jpg) according to your reference in the `icon` field.
+4. Register the nodes in `NODE_TYPES` and the service in `SERVICES`, both in `src/nodes/index.ts`.
+
+| Field | Role |
+|---|---|
+| `name` | Folder name and node id prefix |
+| `displayName`, `description` | Shown to users |
+| `url` | Home page of the service |
+| `healthUrl` | Reported by `/health`: any answer below 500 means reachable |
+| `color` | Background of the service's tile, `#rrggbb` |
+| `icon` | Absolute path of the logo (`fileURLToPath(new URL('./assets/icon.webp', import.meta.url))`), served by `GET /services/<name>/icon` |
+| `docsUrl`, `tokenHelpUrl` | Optional links; all URLs must be https |
+
+The server refuses to start if a service has no nodes, a node has no service, or a field is invalid.
 
 ## Node interface
 
@@ -65,10 +100,10 @@ Defined in [`src/nodes/node.ts`](backend/src/nodes/node.ts).
 | `params` | Inputs: `type`, `description`, `required`, `default`, `enum` |
 | `outputs` | Keys later nodes may reference |
 | `requiresConnection` | Set if the node acts for the user; `context.token` is then their token for the service |
-| `healthUrl` | Third party of the service, reported by `/health` |
 | `validate(params)` | Optional extra rules; on save, sees literal values only |
-| `execute(params, context)` | Returns the outputs; throws to fail the run |
-| `occurrence(params, { now, since })` | Actions only: id of the due event, or `null` |
+| `execute(params, context)` | Reactions and conditions: returns the outputs; throws to fail the run |
+| `poll(params, context, since)` | Actions only: events at or after `since`, oldest first, each `{ id, outputs }` |
+| `sample(params, context)` | Actions only: outputs of a recent real event, for "run now"; throws if none |
 
 - Types, required params and references are checked for you.
 - A condition returns `{ result: boolean }`.
