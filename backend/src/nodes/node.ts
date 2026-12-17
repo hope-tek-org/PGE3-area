@@ -32,8 +32,6 @@ interface BaseNode {
   outputs: Fields;
   /** The node acts for the user: `context.token` is set before `execute`. */
   requiresConnection?: boolean;
-  /** Third party this service depends on, reported by /health. */
-  healthUrl?: string;
   /**
    * Checks beyond types. Returns error messages.
    * On save it only receives literal params (not {{ references }}).

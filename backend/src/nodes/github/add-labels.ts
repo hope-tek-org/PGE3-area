@@ -1,5 +1,5 @@
 import type { ReactionNode, Values } from '../node.js';
-import { HEALTH_URL, github, validRepository } from './api.js';
+import { github, validRepository } from './api.js';
 
 /** GitHub refuses longer label names. */
 const MAX_LABEL = 50;
@@ -9,7 +9,6 @@ export const addLabels: ReactionNode = {
   id: 'github.add_labels',
   description: 'Add labels to an issue (a missing label is created)',
   requiresConnection: true,
-  healthUrl: HEALTH_URL,
   params: {
     repository: { type: 'string', required: true, description: 'owner/name' },
     issue_number: {

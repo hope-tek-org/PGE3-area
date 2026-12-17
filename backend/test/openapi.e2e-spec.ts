@@ -59,9 +59,9 @@ describe('OpenAPI contract (e2e)', () => {
     expect(res.status, `${method} ${path}`).toBe(status);
     const response = operation.responses[status];
     expect(response, `${method} ${path} documents ${status}`).toBeDefined();
-    const schema = response.content?.['application/json'].schema;
+    const schema = response.content?.['application/json']?.schema;
     if (schema) validate(schema, res.body);
-    else expect(res.body).toEqual({});
+    else if (!response.content) expect(res.body).toEqual({});
 
     if (body && status < 300) {
       validate(operation.requestBody.content['application/json'].schema, body);
@@ -87,6 +87,8 @@ describe('OpenAPI contract (e2e)', () => {
     await call('get', '/auth/me', 200, { token });
     await call('get', '/auth/me', 401);
     await call('get', '/about.json', 200);
+    await call('get', '/services/{name}/icon', 200, { id: 'github' });
+    await call('get', '/services/{name}/icon', 404, { id: 'unknown' });
     await call('get', '/health', 200);
     vi.spyOn(app.get(DataSource), 'query').mockRejectedValueOnce(new Error());
     await call('get', '/health', 503);

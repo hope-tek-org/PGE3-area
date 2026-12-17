@@ -8,7 +8,7 @@ flowchart LR
   api --> db[(PostgreSQL)]
   scheduler[Scheduler] --> db
   scheduler --> engine[Engine]
-  api -->|RUN NOW| engine
+  api -->|RUN NOW| scheduler
   engine --> registry[Node registry]
   engine --> ext[GitHub]
 ```
@@ -49,7 +49,7 @@ The scheduler executes 10 workflows at a time and skips ticks while busy. A manu
 
 ## Persistence
 
-<img src="../img/dbdiagram.png" width=800></img>
+<img src="../img/dbdiagram.png" width=600></img>
 
 See [`database.dbml`](database.dbml) for complete information on the database;.
 
@@ -72,15 +72,15 @@ See [`database.dbml`](database.dbml) for complete information on the database;.
 | **ENG-EXT** Common interface | `backend/src/nodes/node.ts` | ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | Registration at start up, no dynamic loading | `nodes/index.ts`, `nodes/registry.ts` |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | Adding a node does not change the engine | Well... | ![#e46930](https://placehold.co/15x15/e46930/e46930.png) Show with a commit |
-| Contribution procedure | [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
+| Contribution procedure | [HOWTOCONTRIBUTE.md](/HOWTOCONTRIBUTE.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | `about.json` generated | `GET /about.json` |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | **SYS-HEALTH** Status per dependency | `GET /health` | ![#e46930](https://placehold.co/15x15/e46930/e46930.png) No sign-in provider yet |
 | Required failure fails; database identified | `docker compose stop postgres` |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | Answer within 1 second, nothing sensitive | `backend/test/health.e2e-spec.ts` |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
-| **SEC-GDPR** Data inventory | [PRIVACY.md](PRIVACY.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
+| **SEC-GDPR** Data inventory | [PRIVACY.md](/PRIVACY.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | Export from the web client | `GET /account/export` | ![#e46930](https://placehold.co/15x15/e46930/e46930.png) API only |
 | Deletion, tokens destroyed | `DELETE /account` |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | Retention enforced | `purgeOldRuns`, e2e test |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
-| Backups documented | [PRIVACY.md](PRIVACY.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
+| Backups documented | [PRIVACY.md](/PRIVACY.md) |  ![#73eb0c](https://placehold.co/15x15/73eb0c/73eb0c.png) Done |
 | **ENG-ASYNC** | | ![#f03c15](https://placehold.co/15x15/f03c15/f03c15.png) Not finished |
 | **ENG-TEMPLATES** | | ![#f03c15](https://placehold.co/15x15/f03c15/f03c15.png) Not started |

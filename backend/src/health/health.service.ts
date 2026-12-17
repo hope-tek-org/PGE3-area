@@ -39,14 +39,13 @@ export class HealthService {
 
   /** Only statuses are returned: never an error message or a URL. */
   async check(): Promise<Health> {
-    // Third parties come from the nodes: there is no second list
-    const urls = new Map<string, string>();
-    for (const node of this.registry.all()) {
-      if (node.healthUrl) urls.set(node.id.split('.')[0], node.healthUrl);
-    }
+    // Third parties come from the services: there is no second list
+    const urls = this.registry
+      .services()
+      .map(({ name, healthUrl }) => [name, healthUrl] as const);
     const [database, ...thirdParties] = await Promise.all([
       this.database(),
-      ...[...urls].map(
+      ...urls.map(
         async ([service, url]) =>
           [service, check(await this.reachable(url), false)] as const,
       ),
